@@ -170,8 +170,13 @@ alembic upgrade head
 alembic check
 ```
 
-配置与密钥只从环境变量读取；`app/config.py` 在 `DATABASE_URL` 缺失时直接报错，
-仓库内没有任何默认 DSN、密码或令牌。
+`alembic.ini` 不保存连接串；`migrations/env.py` 从 `DATABASE_URL` 读取连接串并调用
+`config.set_main_option("sqlalchemy.url", ...)` 注入迁移环境。`pytest` 的迁移往返测试
+在子进程中把 `MIGRATION_DATABASE_URL` 作为 `DATABASE_URL` 传给 Alembic
+（`tests/test_migration_roundtrip.py`），因此两个变量分别对应约束测试库与迁移测试库。
+
+配置与密钥只从环境变量读取；`app/config.py` 在 `DATABASE_URL` 缺失时直接报错。
+仓库内无生产连接串或生产密钥；`docker-compose.yml` 中的 `demo/demo` 仅为本地演示凭据。
 
 ## 测试
 

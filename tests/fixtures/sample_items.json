@@ -1,10 +1,5 @@
-"""Fixture data for constraint tests.
-
-Every value is deliberately fictional: example.com domains, reserved
-documentation IP ranges and neutral placeholder names only.
-"""
-
 {
+  "_comment": "All values are fictional: example.com domains and neutral placeholder names only.",
   "items": [
     {
       "title": "Demo policy notice",
