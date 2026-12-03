@@ -1,14 +1,14 @@
 # Intel 加工侧数据层（四表模型与可逆迁移）
 
 本仓库交付「情报条目、标签、打标关系、会员匹配」四张 PostgreSQL 表，使用
-Python 3.11+ / SQLAlchemy 2 / Alembic / PostgreSQL 16。所有约束都落在数据库层，
+Python 3.11+（实测 3.13.14）/ SQLAlchemy 2 / Alembic / PostgreSQL 16。关键业务约束都落在数据库层，
 ORM 模型、Pydantic schema 与迁移脚本共用同一套枚举和约束名。
 
 - 单 revision：`migrations/versions/f785a7dab8fb_intel_processing_tables.py`
 - 四表：`intel_items`、`intel_tags`、`intel_item_tags`、`intel_item_matches`
 - 统一字段：`id`、`org_id`、`site_id`、`created_at`、`created_by`、`updated_at`、`deleted_at`
 - 唯一性：三组唯一索引均为 `WHERE deleted_at IS NULL` 的部分索引
-- 测试数据全部虚构；仓库不含客户名称、真实企业信息、密钥或连接串
+- 测试数据全部虚构；仓库不含客户名称、真实企业信息、密钥或生产连接串（`docker-compose.yml` 的 `demo/demo` 仅本地演示）
 
 ## 表关系
 
@@ -142,8 +142,8 @@ erDiagram
 
 | 本表字段 | 对接对象 | 处理方式 |
 |---|---|---|
-| `intel_items.source_id` | 情报来源表（其他工单） | 仅存 UUID；接口未就绪时用桩 |
-| `intel_items.raw_page_id` | 抓取页面表（其他工单） | 仅存 UUID；接口未就绪时用桩 |
+| `intel_items.source_id` | 情报来源表（其他工单） | 仅存 UUID，不建跨表外键；接口未就绪时按桩约定对接 |
+| `intel_items.raw_page_id` | 抓取页面表（其他工单） | 仅存 UUID，不建跨表外键；接口未就绪时按桩约定对接 |
 | `intel_item_matches.member_company_id` | 会员企业 / CRM | 仅存 UUID，不建跨表外键 |
 | `intel_item_matches.manager_id` | S2-IAM 用户表 | 仅存 UUID，不建跨表外键 |
 | `intel_tags.crm_tag_code` | 会员 CRM 标签 | 字符串对应，不建跨库外键 |
@@ -188,14 +188,14 @@ createdb demo_intel_test
 createdb demo_intel_migration
 export TEST_DATABASE_URL="postgresql+psycopg://<user>:<password>@127.0.0.1:5432/demo_intel_test"
 export MIGRATION_DATABASE_URL="postgresql+psycopg://<user>:<password>@127.0.0.1:5432/demo_intel_migration"
-pytest -q
+python -m pytest -q
 
 # docker compose 路径（端口 55432；两个测试库需在容器内创建）
 docker compose exec postgres createdb -U demo demo_intel_test
 docker compose exec postgres createdb -U demo demo_intel_migration
 export TEST_DATABASE_URL="postgresql+psycopg://demo:demo@127.0.0.1:55432/demo_intel_test"
 export MIGRATION_DATABASE_URL="postgresql+psycopg://demo:demo@127.0.0.1:55432/demo_intel_migration"
-pytest -q
+python -m pytest -q
 ```
 
 `TEST_DATABASE_URL` 用于约束测试，每个用例后清空四表；
@@ -231,7 +231,7 @@ exit=0
 ### 2. 约束与迁移测试
 
 ```text
-$ pytest -q tests/test_constraints.py tests/test_migration_roundtrip.py
+$ python -m pytest -q tests/test_constraints.py tests/test_migration_roundtrip.py
 ..........                                                               [100%]
 10 passed in 7.42s
 exit=0
@@ -253,7 +253,7 @@ exit=0
 
 扫描项：非 `example.com/org/net/test` 的 URL 主机、个人邮箱域、
 中国大陆手机号、18 位身份证号。脚本是护栏，不是数据分类器；
-提交前仍由人工复核交付物不含客户名称。
+交付前仍需人工确认交付物不含客户名称。
 
 ## 错误码映射
 

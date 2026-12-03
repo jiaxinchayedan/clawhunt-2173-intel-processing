@@ -43,5 +43,5 @@ jobs:
           alembic downgrade base
           alembic upgrade head
           alembic check
-      - run: pytest -q
+      - run: python -m pytest -q
       - run: python scripts/check_fixtures.py --path tests/fixtures
