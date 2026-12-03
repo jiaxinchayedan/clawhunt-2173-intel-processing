@@ -201,6 +201,14 @@ python -m pytest -q
 `TEST_DATABASE_URL` 用于约束测试，每个用例后清空四表；
 `MIGRATION_DATABASE_URL` 用于迁移往返测试，会重建 public schema，必须指向可丢弃库。
 
+不连接数据库的结构自检：
+
+```bash
+python scripts/offline_selfcheck.py
+# offline_selfcheck=ok
+# tables=4 revisions=1 partial_unique_indexes=3
+```
+
 ## 真实验证记录（2026-12-03，PostgreSQL 16.14 / Python 3.13.14）
 
 以下输出取自本仓库冻结版本的实跑，不是示例。
@@ -255,6 +263,18 @@ exit=0
 中国大陆手机号、18 位身份证号。脚本是护栏，不是数据分类器；
 交付前仍需人工确认交付物不含客户名称。
 
+### 4. 离线结构自检
+
+```text
+$ python scripts/offline_selfcheck.py
+offline_selfcheck=ok
+tables=4 revisions=1 partial_unique_indexes=3
+exit=0
+```
+
+该脚本只使用 Python 标准库，不导入 `app`、不依赖 SQLAlchemy/Pydantic、不连接数据库；
+它检查四张表、关键 CHECK、三条部分唯一索引与单 revision，作为运行测试之外的结构护栏。
+
 ## 错误码映射
 
 数据库约束名到公开错误码的映射集中在 `app/errors.py`。REST 层不在本单范围内，
@@ -273,7 +293,7 @@ exit=0
 ## 范围边界
 
 包含：四张表 ORM 模型、单 revision 可逆迁移、Pydantic schema、约束测试、
-虚构数据扫描脚本、本 README。
+离线结构自检脚本、虚构数据扫描脚本、本 README。
 
 不包含：情报抓取、正文解析、摘要生成与打标算法，生产库变更执行与历史数据回填，
 其他工单的 REST 接口实现（仅保留 UUID 对接点与桩约定）。

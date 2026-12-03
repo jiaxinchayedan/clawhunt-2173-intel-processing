@@ -44,4 +44,5 @@ jobs:
           alembic upgrade head
           alembic check
       - run: python -m pytest -q
+      - run: python scripts/offline_selfcheck.py
       - run: python scripts/check_fixtures.py --path tests/fixtures
