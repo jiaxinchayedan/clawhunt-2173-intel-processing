@@ -1,0 +1,26 @@
+"""Fixture data for constraint tests.
+
+Every value is deliberately fictional: example.com domains, reserved
+documentation IP ranges and neutral placeholder names only.
+"""
+
+{
+  "items": [
+    {
+      "title": "Demo policy notice",
+      "publisher": "Example Publisher",
+      "source_url": "https://example.com/demo/policy-001",
+      "published_at": "2026-11-01",
+      "summary": "A fictional summary used only to exercise database constraints.",
+      "item_type": "policy",
+      "applicable_to": "Demo members"
+    }
+  ],
+  "tags": [
+    {"code": "policy-tax", "name": "Tax policy", "dimension": "policy_type"},
+    {"code": "industry-demo", "name": "Demo industry", "dimension": "industry"}
+  ],
+  "matches": [
+    {"score": 88, "status": "suggested", "member_company": "Demo Member Ltd"}
+  ]
+}
