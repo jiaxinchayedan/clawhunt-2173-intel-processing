@@ -183,8 +183,18 @@ alembic check
 测试只针对真实 PostgreSQL 16，不使用 SQLite 代替：
 
 ```bash
+# 本机 PostgreSQL 16
+createdb demo_intel_test
+createdb demo_intel_migration
 export TEST_DATABASE_URL="postgresql+psycopg://<user>:<password>@127.0.0.1:5432/demo_intel_test"
 export MIGRATION_DATABASE_URL="postgresql+psycopg://<user>:<password>@127.0.0.1:5432/demo_intel_migration"
+pytest -q
+
+# docker compose 路径（端口 55432；两个测试库需在容器内创建）
+docker compose exec postgres createdb -U demo demo_intel_test
+docker compose exec postgres createdb -U demo demo_intel_migration
+export TEST_DATABASE_URL="postgresql+psycopg://demo:demo@127.0.0.1:55432/demo_intel_test"
+export MIGRATION_DATABASE_URL="postgresql+psycopg://demo:demo@127.0.0.1:55432/demo_intel_migration"
 pytest -q
 ```
 
